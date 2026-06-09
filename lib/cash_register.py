@@ -4,4 +4,6 @@
 
 class CashRegister:
     """Simulates a cash register: add items, apply discounts, void transactions."""
-    pass
+
+    def __init__(self, discount=0):
+        self.discount = discount
