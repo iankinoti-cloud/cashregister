@@ -10,3 +10,16 @@ class CashRegister:
         self.total = 0
         self.items = []
         self.previous_transactions = []
+
+    @property
+    def discount(self):
+        """Return the current discount percentage."""
+        return self._discount
+
+    @discount.setter
+    def discount(self, value):
+        if not isinstance(value, int):
+            print("Not valid discount")
+            self._discount = 0
+        else:
+            self._discount = value
