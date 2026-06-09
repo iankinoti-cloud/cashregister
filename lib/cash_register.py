@@ -18,7 +18,7 @@ class CashRegister:
 
     @discount.setter
     def discount(self, value):
-        if not isinstance(value, int):
+        if not isinstance(value, int) or not 0 <= value <= 100:
             print("Not valid discount")
             self._discount = 0
         else:
