@@ -26,5 +26,5 @@ class CashRegister:
 
     def add_item(self, item, price, quantity=1):
         """Add an item to the register."""
-        self.total += price
-        self.items.append(item)
+        self.total += price * quantity
+        self.items.extend([item] * quantity)
