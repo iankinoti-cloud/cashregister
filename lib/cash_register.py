@@ -28,3 +28,6 @@ class CashRegister:
         """Add an item to the register."""
         self.total += price * quantity
         self.items.extend([item] * quantity)
+        self.previous_transactions.append(
+            {"item": item, "price": price, "quantity": quantity}
+        )
