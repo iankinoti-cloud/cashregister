@@ -40,3 +40,13 @@ class CashRegister:
         self.total -= self.total * (self.discount / 100)
         display = int(self.total) if self.total == int(self.total) else self.total
         print(f"After the discount, the total comes to ${display}.")
+
+    def void_last_transaction(self):
+        """Remove the most recent transaction and adjust total and items."""
+        if not self.previous_transactions:
+            print("There is no transaction to void.")
+            return
+        last = self.previous_transactions.pop()
+        self.total -= last["price"] * last["quantity"]
+        for _ in range(last["quantity"]):
+            self.items.remove(last["item"])
