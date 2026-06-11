@@ -1,123 +1,179 @@
 # Object Oriented Programming (OOP) Part 2 - Cash Register Lab
 
-Now that we’ve discussed more about object oriented design philosophies and techniques like decorators we will be looking at building more complex objects. In this case we will be building a cash register object to simulate different functions of a cash register for an e-commerce site. 
+A Python implementation of a cash register object that models adding items, applying percentage discounts, and voiding transactions — built with OOP principles including properties and encapsulation.
 
 ## Tools & Resources
-* [GitHub Repo](https://github.com/learn-co-curriculum/oop-p2-cash-register-lab)
+
+* [GitHub Repo](https://github.com/iankinoti-cloud/cashregister)
 * [Python Classes](https://docs.python.org/3/tutorial/classes.html)
+* [makeareadme.com](https://makeareadme.com)
 
-## Instructions
+---
 
-### Set Up
+## About the Project
 
-Before we begin coding, let's complete the initial setup for this lesson: 
-* Fork and Clone: For this lesson, you will need the following GitHub Repo:
-  * Go to the provided GitHub repository link.
-  * Fork the repository to your GitHub account.
-  * Clone the forked repository to your local machine.
-* Open and Run File
-  * Open the project in VSCode.
-  * Run npm install to install all necessary dependencies.
+This lab models an e-commerce cash register using a single `CashRegister` class. It demonstrates:
 
-### Task 1: Define the Problem
+- **Encapsulation** — discount validation is handled by a property setter
+- **State management** — the register tracks a running total, an item list, and a full transaction history
+- **Reversible operations** — any transaction can be undone with `void_last_transaction()`
 
-Build a model for a cash register
-* Build a cash register object
-* Add items
-* Apply discounts
-* Void previous transactions
+---
 
-### Task 2: Determine the Design
+## Class Design
 
-Cash Register
-* Attributes
-  * discount
-  * total
-  * items
-  * previous_transactions
-* Methods
-  * add_item(item, price, quantity)
-  * apply_discount()
-  * void_last_transaction()
+### Attributes
 
-### Task 3: Develop, Test, and Refine the Code
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `discount` | `int` | `0` | Percentage discount (0–100) |
+| `total` | `float` | `0` | Running price total |
+| `items` | `list` | `[]` | Flat list of item names (repeated for quantity) |
+| `previous_transactions` | `list` | `[]` | History of `{item, price, quantity}` dicts |
 
-#### Step 1: Git Feature Branch
+### Methods
 
-* Create a feature branch for your work using git.
+#### `add_item(item, price, quantity=1)`
 
-#### Step 2: Create a CashRegister class
+Adds an item to the register.
 
-* ```__init__```:
-  * discount
-  * Allow for user to input
-  * If no input initialize as 0
-  * Note that discount is a percentage off of the total cash register price (e.g. a discount of 20 means the customer receives 20% off of their total price)
-* ```total```
-  * Initialize as 0
-* ```items```
-  * Initialize as empty array
-* ```previous_transactions```
-  * Initialize as empty array
+```python
+register = CashRegister()
+register.add_item("eggs", 0.98)         # total → 0.98
+register.add_item("book", 5.00, 3)      # total → 15.98
+```
 
-#### Step 3: Properties
+- Adds `price × quantity` to `total`
+- Appends `item` once per unit to `items`
+- Records `{item, price, quantity}` in `previous_transactions`
 
-* Discount:
-  * Ensure discount is an integer
-  * Ensure that discount is between 0-100 inclusive
-  * If not print “Not valid discount”
+#### `apply_discount()`
 
-#### Step 4: Methods
+Applies the percentage discount to the current total.
 
-* add_item(item, price, quantity)
-  * Add price to total
-  * Add item to the items array
-  * Add an object to the previous transactions with the item, price and quantity.
-* apply_discount()
-  * Apply discount as percentage off from total
-  * Remove the last item of previous_transaction from array
-    * Ensure price reflects correctly
-    * Ensure items reflects correctly
-  * If no transactions in array print “There is no discount to apply.”
-* void_last_transaction()
-  * Remove the last item of previous_transaction from the array.
-    * Ensure the price reflects correctly.
-    * Ensure items reflect correctly.
-  * If no transactions are in the array, print “There is no transaction to void.”
+```python
+register = CashRegister(20)             # 20% discount
+register.add_item("macbook air", 1000)
+register.apply_discount()
+# → "After the discount, the total comes to $800."
+```
 
-#### Step 5: Push feature branch and open a PR on GitHub
+- Prints a confirmation message with the new total
+- If `discount` is `0`, prints `"There is no discount to apply."`
 
-* Save, commit, and push your code to GitHub.
-* Open a PR on the main branch of your own repo (be sure not to open a PR on the learn-co-curriculum repo).
+#### `void_last_transaction()`
 
-#### Step 6: Merge to main
+Reverses the most recent `add_item` call.
 
-* Review the PR and merge your finished code into the main branch.
+```python
+register.add_item("apple", 0.99)
+register.add_item("tomato", 1.76)
+register.void_last_transaction()        # removes tomato, total → 0.99
+```
 
-### Task 4: Document and Maintain
+- Subtracts the transaction's `price × quantity` from `total`
+- Removes the item(s) from `items`
+- If no transactions exist, prints `"There is no transaction to void."`
 
-Best Practice documentation steps:
+### Property: `discount`
 
-* Add comments to code to explain purpose and logic
-  * Clarify intent / functionality of code to other developers
-  * Add screenshot of completed work included in Markdown in README.
-  * Update README text to reflect the functionality of the application following https://makeareadme.com. 
-* Delete any stale branches on GitHub
-* Remove unnecessary/commented out code
-* If needed, update git ignore to remove sensitive data
+```python
+register.discount = 20    # valid   → sets discount to 20
+register.discount = 150   # invalid → prints "Not valid discount", stays 0
+register.discount = "20"  # invalid → prints "Not valid discount", stays 0
+```
 
-## Save your work and push to GitHub
+Must be an integer between 0 and 100 (inclusive).
 
-Before you submit your solution, you need to save your progress with git.
-1. Add your changes to the staging area by executing git add .
-2. Create a commit by executing git commit -m "Your commit message"
-3. Push your commits to GitHub by executing git push origin main or git push origin master , depending on the name of your branch (use git branch to check on which branch you are).
+---
 
-## Submission and Grading Criteria
+## Getting Started
 
-1. Use the rubric in Canvas as a guide for how this lab is graded.
-2. Your submission will be automatically scored in CodeGrade, using the most recent commit. Remember to make sure you have pushed your commit to GitHub before submitting your assignment. 
-3. You can review your submission in CodeGrade and see your final score in your Canvas gradebook.
-4. When you are ready to submit, click the ***Load Lab: Object Oriented Programming (OOP)- Part 2- Cash Register*** button in Canvas to launch CodeGrade.
-  * Click on + Create Submission. Connect your repository for this lab.
-  * For additional information on submitting assignments in CodeGrade: [Getting Started in Canvas](https://help.codegrade.com/for-students/getting-started/getting-started-in-canvas).
+### Prerequisites
+
+- Python 3.8+
+- [pipenv](https://pipenv.pypa.io/)
+
+### Installation
+
+```bash
+git clone https://github.com/iankinoti-cloud/cashregister.git
+cd cashregister
+pipenv install
+```
+
+### Running Tests
+
+```bash
+pipenv run pytest
+```
+
+Expected output: **14 passed**
+
+```
+CashRegister in cash_register.py takes one optional argument, a discount, on initialization. PASSED
+CashRegister in cash_register.py sets an instance variable total to zero on initialization. PASSED
+CashRegister in cash_register.py sets an instance variable items to empty list on initialization. PASSED
+CashRegister in cash_register.py accepts a title and a price and increases the total. PASSED
+CashRegister in cash_register.py also accepts an optional quantity. PASSED
+CashRegister in cash_register.py doesn't forget about the previous total PASSED
+CashRegister in cash_register.py applies the discount to the total price. PASSED
+CashRegister in cash_register.py prints success message with updated total PASSED
+CashRegister in cash_register.py reduces the total PASSED
+CashRegister in cash_register.py prints a string error message that there is no discount to apply PASSED
+CashRegister in cash_register.py returns an array containing all items that have been added PASSED
+CashRegister in cash_register.py returns an array containing all items that have been added, including multiples PASSED
+CashRegister in cash_register.py subtracts the last item from the total PASSED
+CashRegister in cash_register.py returns the total to 0.0 if all items have been removed PASSED
+```
+
+---
+
+## Usage Example
+
+```python
+from cash_register import CashRegister
+
+# Create a register with a 10% discount
+register = CashRegister(10)
+
+register.add_item("Lucky Charms", 4.50)
+register.add_item("Ritz Crackers", 5.00)
+register.add_item("Peanut Butter Cups", 2.50, 2)
+print(register.total)          # 14.5
+print(register.items)          # ['Lucky Charms', 'Ritz Crackers', 'Peanut Butter Cups', 'Peanut Butter Cups']
+
+register.apply_discount()
+# → "After the discount, the total comes to $13.05."
+
+register.void_last_transaction()   # removes the discount record
+print(register.total)              # adjusted after void
+```
+
+---
+
+## Project Structure
+
+```
+cashregister/
+├── lib/
+│   ├── cash_register.py          # CashRegister class
+│   └── testing/
+│       ├── cash_register_test.py # pytest test suite (14 tests)
+│       └── conftest.py           # custom pytest node IDs
+├── Pipfile
+├── Pipfile.lock
+├── pytest.ini
+└── README.md
+```
+
+---
+
+## Submission
+
+1. Add changes: `git add .`
+2. Commit: `git commit -m "feat: implement CashRegister class"`
+3. Push: `git push origin main`
+4. Submit via **Load Lab: Object Oriented Programming (OOP)- Part 2- Cash Register** in Canvas → CodeGrade.
+
+For CodeGrade setup: [Getting Started in Canvas](https://help.codegrade.com/for-students/getting-started/getting-started-in-canvas).
